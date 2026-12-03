@@ -1,0 +1,49 @@
+name: ScufNemesis
+options:
+  bundleIdPrefix: com.eamonbauman
+  deploymentTarget:
+    macOS: "15.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: ML3YMTE3UC
+    # Signing is done by build-driver.sh with the downloaded profiles
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGN_IDENTITY: ""
+targets:
+  ScufDriver:
+    type: driver-extension
+    platform: macOS
+    sources:
+      - path: Driver
+        excludes:
+          - "*.entitlements"
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.eamonbauman.scuf-nemesis-driver
+        SDKROOT: driverkit
+        SUPPORTED_PLATFORMS: driverkit
+        DRIVERKIT_DEPLOYMENT_TARGET: "24.0"
+        # System extensions must be named after their bundle ID
+        PRODUCT_NAME: $(PRODUCT_BUNDLE_IDENTIFIER)
+        INFOPLIST_FILE: Driver/Info.plist
+        CLANG_CXX_LANGUAGE_STANDARD: c++20
+        OTHER_LDFLAGS: "-framework DriverKit -framework HIDDriverKit -framework USBDriverKit"
+  ScufNemesis:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes:
+          - "*.entitlements"
+          - Info.plist
+    dependencies:
+      - target: ScufDriver
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.eamonbauman.scuf-nemesis-driver-installer
+        PRODUCT_NAME: SCUF Nemesis Driver
+        INFOPLIST_FILE: App/Info.plist
+        SWIFT_VERSION: "5.0"
+        ENABLE_HARDENED_RUNTIME: YES
